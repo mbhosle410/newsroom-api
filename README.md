@@ -1,5 +1,11 @@
 # Newsroom API
 
+**Live demo:** [newsroom-api-86ek.onrender.com/docs](https://newsroom-api-86ek.onrender.com/docs).
+It's read-only: browse eight sample articles over REST or GraphQL. Writing and
+publishing need Keycloak, which isn't hosted, so those endpoints answer `401`. It's
+on a free plan, so the first visit after 15 idle minutes takes about a minute to wake
+it. [How it's deployed](#deploy-a-free-live-demo).
+
 A headless CMS API for a news site. Writers draft articles, editors review and
 publish them, and the front end reads published articles over REST or GraphQL.
 
