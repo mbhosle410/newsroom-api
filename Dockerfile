@@ -17,6 +17,6 @@ COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD wget -qO- http://localhost:3000/health || exit 1
-# Apply migrations, then start the API. The same image also runs the outbox relay:
+# Apply migrations, load demo articles if DEMO_SEED=true, then start the API. The same image also runs the outbox relay:
 #   node --require ./dist/observability/tracing.js dist/outbox/relay-main.js
-CMD ["sh", "-c", "node dist/database/migrate.js && node --require ./dist/observability/tracing.js dist/main.js"]
+CMD ["sh", "-c", "node dist/database/migrate.js && node dist/database/demo-seed.js && node --require ./dist/observability/tracing.js dist/main.js"]

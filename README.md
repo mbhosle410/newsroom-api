@@ -138,6 +138,25 @@ clearing, a 304, Redis being down, the N+1 query count, rate limiting, metrics, 
 the outbox: events written only when a publish commits, relayed in order, kept when
 Kafka is down, and never sent twice by two relays running at once.
 
+## Deploy a free live demo
+
+A read-only demo runs at no cost on three free plans: Render for the API, Neon for
+PostgreSQL and Upstash for Redis. Keycloak isn't hosted, so a visitor can read
+articles over REST and GraphQL and browse `/docs`, while the write endpoints answer
+`401`. Signing in and publishing are shown in the local setup above.
+
+1. In Neon, create a project in AWS Singapore (`ap-southeast-1`) and copy its
+   connection string (`postgresql://...neon.tech/neondb?sslmode=require`).
+2. In Upstash, create a Redis database in Singapore and copy its `rediss://` URL
+   (the TLS one).
+3. In Render, choose **New > Blueprint**, pick this repository and paste the two
+   URLs as `DATABASE_URL` and `REDIS_URL`. `render.yaml` sets up the rest.
+
+On start the image applies the migrations, then `DEMO_SEED=true` loads eight sample
+articles into an empty database (`src/database/demo-seed.ts`; it skips a database
+that already has published articles). The free service sleeps after 15 minutes
+without traffic, and the next visit takes about a minute to wake it.
+
 ## Schema
 
 ```

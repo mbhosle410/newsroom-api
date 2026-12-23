@@ -1,0 +1,22 @@
+# Render Blueprint for a free, read-only live demo.
+#   Postgres: Neon's free plan (Render's free Postgres is deleted after 30 days).
+#   Redis:    Upstash's free plan (use the rediss:// URL, which is TLS).
+#   Keycloak: not hosted. Reads, GraphQL and /docs work; write endpoints answer 401.
+services:
+  - type: web
+    name: newsroom-api
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health/live
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Neon connection string, e.g. postgresql://...neon.tech/newsroom?sslmode=require
+      - key: REDIS_URL
+        sync: false # Upstash URL, e.g. rediss://default:...@....upstash.io:6379
+      - key: OIDC_ISSUER
+        value: https://auth.example.invalid/realms/newsroom # no Keycloak in the demo
+      - key: DEMO_SEED
+        value: "true" # load sample articles into an empty database
+      - key: THROTTLE_LIMIT
+        value: "60" # requests per minute per IP
