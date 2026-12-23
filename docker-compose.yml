@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: newsroom
+      POSTGRES_PASSWORD: newsroom
+      POSTGRES_DB: newsroom
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U newsroom -d newsroom"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Tokens always say http://localhost:8080 as their issuer, even when the
+      # API fetches keys over the internal address keycloak:8080.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports: ["8080:8080"]
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://newsroom:newsroom@db:5432/newsroom
+      REDIS_URL: redis://redis:6379
+      OIDC_ISSUER: http://localhost:8080/realms/newsroom
+      OIDC_AUDIENCE: newsroom-api
+      OIDC_JWKS_URI: http://keycloak:8080/realms/newsroom/protocol/openid-connect/certs
+      CACHE_ENABLED: ${CACHE_ENABLED:-true}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-120}
+    ports: ["3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      keycloak: { condition: service_started }
+
+volumes:
+  pgdata:

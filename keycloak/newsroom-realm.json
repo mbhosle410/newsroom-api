@@ -1,0 +1,177 @@
+{
+  "realm": "newsroom",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "writer",
+        "description": "Can write and submit their own articles"
+      },
+      {
+        "name": "editor",
+        "description": "Can edit any article, publish and send back"
+      },
+      {
+        "name": "entitlements-reader",
+        "description": "Services that may ask the Paywall who has premium access"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "newsroom-api",
+      "name": "Newsroom API (resource server)",
+      "description": "The API itself. It only checks tokens, so no sign-in flows are enabled.",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "secret": "dev-only-not-used"
+    },
+    {
+      "clientId": "newsroom-web",
+      "name": "Newsroom front end",
+      "description": "A public client (no secret, like a browser app), so it must use PKCE.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3001/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:3001"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3001/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience: newsroom-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "newsroom-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience: paywall",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "paywall",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "paywall",
+      "name": "Paywall API (resource server)",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "secret": "dev-only-not-used"
+    },
+    {
+      "clientId": "paywall-web",
+      "name": "Paywall account pages",
+      "description": "A server-side app, so it can keep a secret. It still uses PKCE.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "paywall-dev-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8000/oidc/callback/"
+      ],
+      "webOrigins": [
+        "http://localhost:8000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8000/*"
+      }
+    },
+    {
+      "clientId": "newsroom-service",
+      "name": "Newsroom API calling other services",
+      "description": "Service account (client credentials): machine-to-machine, no user involved.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "newsroom-service-dev-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience: paywall",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "paywall",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "asha",
+      "enabled": true,
+      "email": "asha@newsroom.local",
+      "emailVerified": true,
+      "firstName": "Asha",
+      "lastName": "Writer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "asha-demo-pass",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "writer"
+      ]
+    },
+    {
+      "username": "ravi",
+      "enabled": true,
+      "email": "ravi@newsroom.local",
+      "emailVerified": true,
+      "firstName": "Ravi",
+      "lastName": "Editor",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ravi-demo-pass",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "editor"
+      ]
+    },
+    {
+      "username": "service-account-newsroom-service",
+      "enabled": true,
+      "serviceAccountClientId": "newsroom-service",
+      "realmRoles": [
+        "entitlements-reader"
+      ]
+    }
+  ]
+}
